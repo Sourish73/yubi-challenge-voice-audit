@@ -1,0 +1,3 @@
+# Runtime uses Python 3.12 standard library only for deterministic builds and minimal attack surface.
+# Test dependencies pinned below for reproducible CI/container verification:
+pytest==8.3.4
