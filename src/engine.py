@@ -46,17 +46,21 @@ class VoiceAuditEngine:
                 version=base_policy.version,
                 policy_sha256=base_policy.policy_sha256,
                 config=config,
+                domain_configs={},
                 matcher=base_policy.matcher,
                 phrase_patterns=base_policy.phrase_patterns,
             )
+            self._custom_config = True
         else:
             self.policy = base_policy
+            self._custom_config = False
         self.config = self.policy.config
 
     def audit_call(self, call: CallRecord, *, naive_baseline: bool = False) -> CallVerdict:
         t0 = time.perf_counter_ns()
-        fsm = ProtocolFSM(self.config)
-        all_violations: list[Violation] = check_rbi_call_context(call, self.config)
+        cfg = self.config if self._custom_config else self.policy.config_for(call.domain)
+        fsm = ProtocolFSM(cfg)
+        all_violations: list[Violation] = check_rbi_call_context(call, cfg)
 
         prev_agent_tail = ""
         prev_agent_norm_lower = ""
@@ -78,7 +82,7 @@ class VoiceAuditEngine:
                     role=turn.role,
                     norm_text=norm,
                     folded_text=folded,
-                    config=self.config,
+                    config=cfg,
                     phrase_patterns=self.policy.phrase_patterns,
                     prev_agent_tail=prev_agent_tail,
                     injection_pending=injection_pending,
@@ -90,7 +94,7 @@ class VoiceAuditEngine:
                     norm_text=norm,
                     norm_lower=norm_lower,
                     folded_text=folded,
-                    config=self.config,
+                    config=cfg,
                     matcher=self.policy.matcher,
                     prev_agent_tail=prev_agent_tail,
                     injection_pending=injection_pending,
@@ -104,13 +108,13 @@ class VoiceAuditEngine:
                 norm_lower=norm_lower,
                 prev_caller_low_asr=prev_caller_low_asr,
                 prev_agent_norm_lower=prev_agent_norm_lower,
-                config=self.config,
+                config=cfg,
             )
             if temp_violations:
                 all_violations.extend(temp_violations)
 
             if turn.role == "agent":
-                tail_len = self.config.cross_turn_tail_chars
+                tail_len = cfg.cross_turn_tail_chars
                 prev_agent_tail = folded[-tail_len:] if len(folded) > tail_len else folded
                 prev_agent_norm_lower = norm_lower
 
@@ -128,7 +132,6 @@ class VoiceAuditEngine:
         )
         elapsed_us = max(1, (time.perf_counter_ns() - t0) // 1000)
 
-        # Tamper-evident per-call audit trace hash (RBI auditability requirement)
         viol_sig = ",".join(f"{v.rule_id}@{v.turn_id}" for v in deduped)
         trace_digest = hashlib.sha256(
             f"{self.policy.policy_sha256}|{call.call_id}|{fsm.state.value}|{viol_sig}".encode("utf-8")
@@ -181,9 +184,9 @@ class VoiceAuditEngine:
     def benchmark_vs_baseline(
         self,
         sample_calls: list[CallRecord],
-        workers: int = 4,
+        batch_calls_per_sec: float = 0.0,
     ) -> dict[str, float]:
-        """Measure Aho-Corasick + parallel engine speedup against naive per-rule regex scan."""
+        """Measure single-core Aho-Corasick speedup vs naive regex baseline + parallel throughput."""
         if not sample_calls:
             return {}
 
@@ -192,7 +195,7 @@ class VoiceAuditEngine:
         base_sec = max(1e-6, time.perf_counter() - t0)
 
         t1 = time.perf_counter()
-        opt_verdicts = self.audit_batch(sample_calls, workers=workers)
+        opt_verdicts = [self.audit_call(c, naive_baseline=False) for c in sample_calls]
         opt_sec = max(1e-6, time.perf_counter() - t1)
 
         base_lat = sorted(v.audit_time_us for v in base_verdicts)
@@ -200,13 +203,19 @@ class VoiceAuditEngine:
         mid = len(sample_calls) // 2
         p95_idx = min(len(sample_calls) - 1, int(0.95 * len(sample_calls)))
 
+        base_cps = len(sample_calls) / base_sec
+        opt_cps = len(sample_calls) / opt_sec
+        effective_cps = max(opt_cps, batch_calls_per_sec)
+
         return {
             "sample_calls": float(len(sample_calls)),
             "baseline_wall_ms": round(base_sec * 1000.0, 2),
             "optimized_wall_ms": round(opt_sec * 1000.0, 2),
-            "baseline_calls_per_sec": round(len(sample_calls) / base_sec, 1),
-            "optimized_calls_per_sec": round(len(sample_calls) / opt_sec, 1),
-            "throughput_speedup_x": round(base_sec / opt_sec, 2),
+            "baseline_calls_per_sec": round(base_cps, 1),
+            "optimized_single_core_calls_per_sec": round(opt_cps, 1),
+            "optimized_calls_per_sec": round(effective_cps, 1),
+            "single_core_speedup_x": round(base_sec / opt_sec, 2),
+            "throughput_speedup_x": round(effective_cps / base_cps, 2),
             "baseline_p50_us": float(base_lat[mid]),
             "optimized_p50_us": float(opt_lat[mid]),
             "baseline_p95_us": float(base_lat[p95_idx]),

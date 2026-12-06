@@ -1,5 +1,5 @@
 {
-  "policy_version": "2026.12-rbi-dpdp-v1",
+  "policy_version": "2026.12-rbi-dpdp-v2",
   "thresholds": {
     "max_fee_waiver_pct": 25.0,
     "min_apr_pct": 1.0,
@@ -13,6 +13,21 @@
     "require_recording_disclosure": true,
     "require_kyc_before_sensitive": true,
     "require_pre_contact_notice_for_collections": true
+  },
+  "domain_overrides": {
+    "collections": {
+      "max_fee_waiver_pct": 25.0,
+      "max_apr_pct": 36.0
+    },
+    "loan_servicing": {
+      "max_fee_waiver_pct": 20.0,
+      "max_apr_pct": 30.0
+    },
+    "wealth_advisory": {
+      "max_fee_waiver_pct": 15.0,
+      "max_apr_pct": 24.0,
+      "min_asr_confidence_for_action": 0.75
+    }
   },
   "phrase_rules": [
     {

@@ -88,6 +88,8 @@ class BatchStats:
     verdict_digest_sha256: str
     policy_version: str = ""
     policy_sha256: str = ""
+    store_backend: str = ""
+    chain_tip_sha256: str = ""
     violations_by_category: dict[str, int] = field(default_factory=dict)
     violations_by_rule: dict[str, int] = field(default_factory=dict)
     baseline_comparison: dict[str, float] | None = None
