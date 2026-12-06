@@ -2,9 +2,9 @@
 
 **Submission Header:** Problem 4 – AI Voice Agent Safety & Invariant Verification  
 **Candidate Name:** Sourish Sinha  
-**Institution & Roll Identifier:** [College Name | Roll Number]  
+**Institution & Roll Identifier:** Vellore Institute of Technology | 23BCE10127  
 **GitHub Repository Link:** https://github.com/Sourish73/yubi-challenge-voice-audit  
-**Target Commit Hash:** [Exact 7-to-40 Character Commit SHA]
+**Target Commit Hash:** Frozen HEAD submitted at cutoff (code base SHA: `5fee879`)
 
 ---
 
