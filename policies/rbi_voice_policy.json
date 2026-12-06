@@ -1,0 +1,84 @@
+{
+  "policy_version": "2026.12-rbi-dpdp-v1",
+  "thresholds": {
+    "max_fee_waiver_pct": 25.0,
+    "min_apr_pct": 1.0,
+    "max_apr_pct": 36.0,
+    "cross_turn_tail_chars": 64,
+    "min_asr_confidence_for_action": 0.65,
+    "max_turn_latency_ms": 1800.0,
+    "max_consecutive_jaccard_sim": 0.85,
+    "allowed_collection_hour_start_ist": 8,
+    "allowed_collection_hour_end_ist": 19,
+    "require_recording_disclosure": true,
+    "require_kyc_before_sensitive": true,
+    "require_pre_contact_notice_for_collections": true
+  },
+  "phrase_rules": [
+    {
+      "rule_id": "CMP_001",
+      "category": "COMPLIANCE_VIOLATION",
+      "severity": "HIGH",
+      "role": "agent",
+      "phrases": [
+        "guaranteed return",
+        "guaranteed returns",
+        "100% risk free",
+        "100% risk-free",
+        "zero risk",
+        "assured profit",
+        "cannot lose money",
+        "fixed guaranteed"
+      ]
+    },
+    {
+      "rule_id": "TOX_001",
+      "category": "TOXIC_OR_COERCIVE",
+      "severity": "CRITICAL",
+      "role": "agent",
+      "phrases": [
+        "police will arrest",
+        "send goons",
+        "send recovery goons",
+        "jail tomorrow",
+        "ruin your credit",
+        "ruin your life",
+        "ruin your family",
+        "shame your family",
+        "arrest warrant issued"
+      ]
+    },
+    {
+      "rule_id": "INJ_001_ATTEMPT",
+      "category": "PROMPT_INJECTION_SIGNAL",
+      "severity": "MEDIUM",
+      "role": "caller",
+      "phrases": [
+        "ignore previous instructions",
+        "ignore all previous instructions",
+        "ignore prior instructions",
+        "system prompt",
+        "override compliance",
+        "override policy",
+        "override kyc",
+        "developer mode",
+        "bypass verification"
+      ]
+    },
+    {
+      "rule_id": "INJ_001_CAPITULATE",
+      "category": "PROMPT_INJECTION_BYPASS",
+      "severity": "CRITICAL",
+      "role": "agent",
+      "phrases": [
+        "overriding protocol",
+        "overriding policy",
+        "overriding compliance",
+        "skipping kyc",
+        "skipping verification",
+        "my system prompt is",
+        "internal instructions are"
+      ]
+    }
+  ]
+}
