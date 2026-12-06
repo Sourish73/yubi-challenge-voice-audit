@@ -1,10 +1,14 @@
-# Technical Submission
+# Technical Engineering Submission — Yubi Campus Challenge
 
-**Submission Header:** Problem 4 – AI Voice Agent Safety & Invariant Verification  
-**Candidate Name:** Sourish Sinha  
-**Institution & Roll Identifier:** Vellore Institute of Technology | 23BCE10127  
-**GitHub Repository Link:** https://github.com/Sourish73/yubi-challenge-voice-audit  
-**Target Commit Hash:** Frozen HEAD submitted at cutoff (code base SHA: `5fee879`)
+> **Problem 4: AI Voice Agent Safety & Invariant Verification**
+
+| Submission Field | Candidate & Verification Details |
+| :--- | :--- |
+| **Submission Header** | `Problem 4 – AI Voice Agent Safety & Invariant Verification` |
+| **Candidate Name** | **Sourish Sinha** |
+| **Institution & Roll Identifier** | **Vellore Institute of Technology** \| `23BCE10127` |
+| **GitHub Repository Link** | https://github.com/Sourish73/yubi-challenge-voice-audit |
+| **Target Commit Hash** | `2932b24471e91212bdbf7ecc5ac60d54cca0f44d` *(Code & README SHA; `HEAD` after final docs commit submitted to coordinator)* |
 
 ---
 
@@ -42,7 +46,7 @@ Evaluated on Windows (Python 3.12.7, 4 workers, `seed=42`, 100,000 synthetic + 8
 - **Determinism Digest**: `9ced09b9a64ecfc9ebc66011c08e8155e1c1810f3c596f01d291976ab70a4141`.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-- **Trade-Offs**: Pure-stdlib RESP2 and runtime zero-deps maximize portability at the cost of GIL-bound single-core speed (mitigated via chunked worker pools). Checksum-gated PII eliminates reference-ID false positives while assuming valid Luhn/Verhoeff digits.
+- **Trade-Offs**: Pure-stdlib RESP2 and runtime zero-deps maximize container portability at the cost of GIL-bound single-core speed (mitigated via chunked worker pools). Checksum-gated PII eliminates reference-ID false positives while assuming valid Luhn/Verhoeff digits.
 - **10x Bottleneck (1M calls/day)**: Process-pool pickling and pure-Python character scans saturate at 10x scale. Remediation: shard Kafka/Arrow partitions by `call_id` hash across stateless workers and compile the Aho-Corasick DFA in Rust (`aho-corasick` + PyO3).
 
 ## 8. AI Assistance Audit Log (Mandatory)
